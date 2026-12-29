@@ -18,11 +18,13 @@
   <img src="https://img.shields.io/badge/Languages-EN%20%2F%20RU-64748b?style=flat-square" alt="EN / RU" />
 </p>
 
-# Forged Alliance (ARM64 Vulkan Port)
+# ForgedAlliance-Android (Unofficial Modified Community Build)
 
-A native C++20 ARM64 Vulkan port of **Supreme Commander: Forged Alliance**, built on the open-source reconstructed engine [Draiget/scfa-re](https://github.com/Draiget/scfa-re) and powered by [Forged Alliance Forever (FAF)](https://www.faforever.com/).
+> **AGPL-3.0 / LEGAL.md Notice:** This is an **unofficial, modified community Android build** (`ForgedAlliance-Android`, modified from [Draiget/scfa-re](https://github.com/Draiget/scfa-re) on 2026-12-28..29 by Tsifrokayf). It is **not** an official `scfa-re` release — official releases are published at [Draiget/scfa-re/releases](https://github.com/Draiget/scfa-re/releases). This APK contains **only the open-source engine binaries** (~93 MB) with zero bundled Forged Alliance or FAF game assets.
 
-This build adds direct in-app Steam downloads, offline-ready FAF 3841 game data, a real 2-scene AI bot benchmark with dynamic Auto-60 FPS scaling, an in-game hardware FPS/temperature overlay inside Griff's touch menu, full English and Russian localization, and one-tap in-app GitHub self-updates.
+A native C++23 ARM64 Vulkan Android build for **Supreme Commander: Forged Alliance**, built on the open-source reconstructed engine [Draiget/scfa-re](https://github.com/Draiget/scfa-re) with automatic [Forged Alliance Forever (FAF)](https://www.faforever.com/) downloads.
+
+This build adds direct in-app Steam downloads, automatic in-app FAF data downloads directly from FAF servers, a real 2-scene AI bot benchmark with dynamic Auto-60 FPS scaling, an in-game hardware FPS/temperature overlay inside Griff's touch menu, full English and Russian localization, and one-tap in-app GitHub self-updates.
 
 ---
 
@@ -42,7 +44,7 @@ This build adds direct in-app Steam downloads, offline-ready FAF 3841 game data,
   1. **Download via Steam** directly on the device (no PC required).
   2. **PC Wi-Fi Transfer** via QR code or PIN (also syncs custom maps and UI mods).
   3. **Local Folder or Archive Import** (`ZIP`, `7Z`, `RAR`) directly from device storage.
-  4. **Built-in FAF 3841 Bundle + Live FAF Updates:** Ships ready for Skirmish and FAF multiplayer out of the box, with one-tap FAF updates.
+  4. **Automatic FAF Data Downloader:** Downloads official FAF patch archives directly from FAF servers on first launch, with one-tap updates anytime (no copyrighted game data bundled in the APK).
 - **Live 2-Scene AI Bot Benchmark & Dynamic Auto-60 FPS:** Runs two real GPU-bound Seton's Clutch bot battles (~92 T1/T2 units, then ~230 T3 units + navy + 4 Experimentals), computes average FPS and 1% lows, and configures graphics preset + render scale + dynamic FPS governor to keep gameplay smooth.
 - **Griff Touch HUD & Live Hardware Telemetry:** Includes mobile command rail, quick keys menu, and toggleable `FPS & Temp` (`FPS`, frame time ms, battery/SoC °C, battery %) alongside `Auto 60 FPS` right inside Griff's `Keys -> Camera & Game` menu.
 - **Full English & Russian Localization:** Every screen (Setup Hub, Steam Downloader, Background Service Notifications, In-App Updater, Glass Launcher, and In-Game UI) switches cleanly between English and Russian. Switching `RU / EN` in Setup automatically updates the in-game language as well.
@@ -79,9 +81,9 @@ You can launch the benchmark from the top bar waveform icon in the Glass Launche
    - **Download via Steam:** Sign in with QR or password, and the app downloads and verifies the base assets directly.
    - **PC Wi-Fi Transfer:** Pair with your desktop scfa-re build via QR code or PIN.
    - **Local Import:** Point to a folder or a `.zip` / `.7z` / `.rar` archive containing your FA installation.
-5. Tap **Play**. FAF 3841 files are already bundled and ready; tap **Update FAF Files** anytime to pull newer FAF releases.
+5. Tap **Download FAF Files** to fetch official FAF patch data from FAF servers, then tap **Play**.
 
-> **Note:** No copyrighted original Forged Alliance game assets are distributed in this repository or APK. You must own a legitimate copy of *Supreme Commander: Forged Alliance*.
+> **Note:** No copyrighted original Forged Alliance or FAF game assets are distributed in this repository or APK. The APK contains engine code only (~93 MB); you must own a legitimate copy of *Supreme Commander: Forged Alliance*.
 
 ---
 

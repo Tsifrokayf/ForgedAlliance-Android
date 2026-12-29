@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#080d14" />
   <title>Forged Alliance - Native ARM64 Vulkan Port</title>
-  <meta name="description" content="Native C++20 ARM64 Vulkan port of Supreme Commander: Forged Alliance based on scfa-re. 60 FPS gameplay, direct Steam download, FAF 3841 multiplayer, AI bot benchmark, and Auto-60 FPS." />
+  <meta name="description" content="Unofficial modified ARM64 Vulkan Android build for Supreme Commander: Forged Alliance based on Draiget/scfa-re. Engine-only APK (~93 MB) with 60 FPS Vulkan rendering, direct Steam download, automatic FAF downloads, AI bot benchmark, and Auto-60 FPS." />
   <meta property="og:title" content="Forged Alliance - Native ARM64 Vulkan Port" />
   <meta property="og:description" content="60 FPS native Vulkan gameplay, direct in-app Steam downloader, FAF 3841 multiplayer, 2-scene AI bot benchmark, and EN/RU localization." />
   <meta property="og:image" content="https://tsifrokayf.github.io/ForgedAlliance-Android/assets/hero-banner.jpg" />
@@ -742,7 +742,7 @@
           <p class="hero-kicker" data-i18n="hero_kicker">Native ARM64 Vulkan Engine Port</p>
           <h1 data-i18n="hero_title">Supreme Commander: Forged Alliance on ARM64</h1>
           <p class="hero-lead" data-i18n="hero_lead">
-            Built on the reconstructed C++20 scfa-re engine with 60 FPS Vulkan rendering, direct SteamPipe download, offline FAF 3841 multiplayer, AI bot benchmark, and in-app GitHub updates.
+            Unofficial modified Android build based on Draiget/scfa-re (2026-12-28..29) with 60 FPS Vulkan rendering, direct SteamPipe download, automatic FAF data download, AI bot benchmark, and in-app GitHub updates. Engine-only APK with zero bundled game assets.
           </p>
           <div class="hero-cta-row">
             <a class="btn btn-primary" id="heroDownloadBtn" href="https://github.com/Tsifrokayf/ForgedAlliance-Android/releases/latest">
@@ -986,7 +986,7 @@
                 <li data-i18n="p_steam_1">Install ForgedAlliance-arm64.apk and open Setup Hub.</li>
                 <li data-i18n="p_steam_2">Tap Download via Steam and sign in with Steam Mobile QR code or username/password (Steam Guard 2FA supported).</li>
                 <li data-i18n="p_steam_3">Wait for the multi-stream download and automatic SHA-1 verification to finish (continues in the background with notification progress).</li>
-                <li data-i18n="p_steam_4">Tap Play. FAF 3841 is already bundled and ready.</li>
+                <li data-i18n="p_steam_4">Tap Download FAF Files to fetch official FAF data from FAF servers, then tap Play.</li>
               </ol>
             </div>
 
@@ -1038,7 +1038,7 @@
         <div>
           <strong style="color: var(--ink);">Forged Alliance ARM64 Port by Tsifrokayf</strong>
           <div style="margin-top: 6px;" data-i18n="foot_credits">
-            Based on Draiget/scfa-re (AGPL-3.0) and Forged Alliance Forever (FAForever/fa).
+            Unofficial modified build based on Draiget/scfa-re (AGPL-3.0, modified 2026-12-28..29) — not an official scfa-re release.
           </div>
         </div>
 
@@ -1092,7 +1092,7 @@
         nav_download: "Download APK",
         hero_kicker: "Native ARM64 Vulkan Engine Port",
         hero_title: "Supreme Commander: Forged Alliance on ARM64",
-        hero_lead: "Built on the reconstructed C++20 scfa-re engine with 60 FPS Vulkan rendering, direct SteamPipe download, offline FAF 3841 multiplayer, AI bot benchmark, and in-app GitHub updates.",
+        hero_lead: "Unofficial modified Android build based on Draiget/scfa-re (2026-12-28..29) with 60 FPS Vulkan rendering, direct SteamPipe download, automatic FAF data download, AI bot benchmark, and in-app GitHub updates. Engine-only APK with zero bundled game assets.",
         hero_cta_dl: "Download ForgedAlliance-arm64.apk",
         hero_cta_gh: "GitHub Repository",
         hero_cta_donate: "Support",
@@ -1149,7 +1149,7 @@
         p_steam_1: "Install ForgedAlliance-arm64.apk and open Setup Hub.",
         p_steam_2: "Tap Download via Steam and sign in with Steam Mobile QR code or username/password (Steam Guard 2FA supported).",
         p_steam_3: "Wait for the multi-stream download and automatic SHA-1 verification to finish (continues in the background with notification progress).",
-        p_steam_4: "Tap Play. FAF 3841 is already bundled and ready.",
+        p_steam_4: "Tap Download FAF Files to fetch official FAF data from FAF servers, then tap Play.",
         p_wifi_t: "Transfer assets, custom maps, and UI mods over local Wi-Fi",
         p_wifi_d: "Fastest path if you already run scfa-re on your desktop PC on the same home network.",
         p_wifi_1: "On PC, open Settings -> Send to Phone inside scfa-re to display the QR code and PIN.",
@@ -1173,7 +1173,7 @@
         req_disk_v: "4 GB minimum",
         req_copy_l: "Requirement:",
         req_copy_v: "Legal copy of Supreme Commander: Forged Alliance",
-        foot_credits: "Based on Draiget/scfa-re (AGPL-3.0) and Forged Alliance Forever (FAForever/fa).",
+        foot_credits: "Unofficial modified build based on Draiget/scfa-re (AGPL-3.0, modified 2026-12-28..29) — not an official scfa-re release.",
         foot_releases: "Releases",
         foot_donate: "Support (CloudTips)",
         foot_legal: "Licensed under GNU AGPL-3.0. No copyrighted Forged Alliance assets are included in this repository or APK. Supreme Commander: Forged Alliance belongs to its respective rights holders."
@@ -1187,7 +1187,7 @@
         nav_download: "Скачать APK",
         hero_kicker: "Нативный ARM64 Vulkan порт движка",
         hero_title: "Supreme Commander: Forged Alliance на ARM64",
-        hero_lead: "На базе воссозданного C++20 движка scfa-re: 60 FPS на Vulkan, прямая загрузка из Steam, встроенный FAF 3841, 2-сценовый ИИ-бенчмарк и обновления с GitHub прямо в приложении.",
+        hero_lead: "Неофициальная модифицированная Android-сборка на базе Draiget/scfa-re (28–29.12.2026): 60 FPS на Vulkan, прямая загрузка из Steam, автозагрузка FAF с официальных серверов, 2-сценовый ИИ-бенчмарк и обновления с GitHub. Чистый APK движка без вшитых игровых ассетов.",
         hero_cta_dl: "Скачать ForgedAlliance-arm64.apk",
         hero_cta_gh: "Репозиторий GitHub",
         hero_cta_donate: "Поддержать",
@@ -1244,7 +1244,7 @@
         p_steam_1: "Установите ForgedAlliance-arm64.apk и откройте мастер установки.",
         p_steam_2: "Нажмите «Скачать через Steam» и войдите по QR-коду Steam Mobile или логину/паролю (поддерживается Steam Guard 2FA).",
         p_steam_3: "Дождитесь завершения многопоточной загрузки и автоматической SHA-1 проверки (работает в фоне с прогрессом в шторке).",
-        p_steam_4: "Нажмите «ИГРАТЬ». Файлы FAF 3841 уже вшиты и готовы к бою.",
+        p_steam_4: "Нажмите «Скачать / Обновить файлы FAF» для загрузки данных с официальных серверов FAF, затем «ИГРАТЬ».",
         p_wifi_t: "Перенос игры, карт и UI-модов с ПК по Wi-Fi",
         p_wifi_d: "Самый быстрый вариант, если на компьютере в домашней сети уже стоит десктопная версия scfa-re.",
         p_wifi_1: "На ПК откройте «Настройки -> На телефон» в scfa-re для показа QR-кода и PIN.",
@@ -1268,7 +1268,7 @@
         req_disk_v: "от 4 ГБ",
         req_copy_l: "Требование:",
         req_copy_v: "Лицензионная копия Supreme Commander: Forged Alliance",
-        foot_credits: "На базе Draiget/scfa-re (AGPL-3.0) и Forged Alliance Forever (FAForever/fa).",
+        foot_credits: "Неофициальная модифицированная сборка на базе Draiget/scfa-re (AGPL-3.0, изменено 28–29.12.2026) — не является официальным релизом scfa-re.",
         foot_releases: "Релизы",
         foot_donate: "Поддержать (CloudTips)",
         foot_legal: "Лицензия GNU AGPL-3.0. Защищённые авторским правом файлы игры не распространяются в репозитории и APK. Права на Supreme Commander: Forged Alliance принадлежат их правообладателям."

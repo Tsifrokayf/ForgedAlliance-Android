@@ -196,7 +196,7 @@ val stageMapJava by tasks.registering(Sync::class) {
 
 val bundleFafDir: File = repoRoot.resolve("build/faf-bundle")
 val bundleFafEnabled: Boolean =
-    providers.gradleProperty("scfaBundleFaf").map { it.toBoolean() }.orElse(true).get() &&
+    providers.gradleProperty("scfaBundleFaf").map { it.toBoolean() }.orElse(false).get() &&
     bundleFafDir.resolve("version.txt").isFile
 
 val stageFafBundle by tasks.registering(Sync::class) {
