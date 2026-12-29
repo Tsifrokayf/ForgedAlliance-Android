@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#080d14" />
+  <title>Forged Alliance - Native ARM64 Vulkan Port</title>
+  <meta name="description" content="Native C++20 ARM64 Vulkan port of Supreme Commander: Forged Alliance based on scfa-re. 60 FPS gameplay, direct Steam download, FAF 3841 multiplayer, AI bot benchmark, and Auto-60 FPS." />
+  <meta property="og:title" content="Forged Alliance - Native ARM64 Vulkan Port" />
+  <meta property="og:description" content="60 FPS native Vulkan gameplay, direct in-app Steam downloader, FAF 3841 multiplayer, 2-scene AI bot benchmark, and EN/RU localization." />
+  <meta property="og:image" content="https://tsifrokayf.github.io/ForgedAlliance-Android/assets/hero-banner.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d14;
+      --bg-elev: #0d1521;
+      --bg-panel: #101b2a;
+      --bg-hover: #152438;
+      --line: #1e3148;
+      --line-strong: #2d4c6e;
+      --ink: #eef4fa;
+      --ink-muted: #9eb3c8;
+      --ink-dim: #7c95ae;
+      --accent: #38bdf8;
+      --accent-ink: #04131d;
+      --accent-soft: #102a3d;
+      --amber: #f2b45a;
+      --green: #4ade80;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --z-sticky: 20;
+      --z-modal: 40;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --font-sans: "Exo 2", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --container: 1180px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      z-index: var(--z-modal);
+    }
+    .skip-link:focus { left: 16px; }
+
+    .wrap {
+      width: min(100% - 40px, var(--container));
+      margin-inline: auto;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-sticky);
+      height: 70px;
+      background: rgba(8, 13, 20, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .nav-links a {
+      padding: 6px 2px;
+      white-space: nowrap;
+      transition: color 180ms var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .nav-links a:hover { color: var(--ink); }
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+    .lang-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 140ms var(--ease-out), color 180ms var(--ease-out);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover { background: #67d2fc; }
+    }
+    .btn-secondary {
+      background: var(--bg-panel);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-secondary:hover { background: var(--bg-hover); border-color: var(--accent); }
+    }
+    .btn-quiet {
+      background: transparent;
+      border-color: var(--line);
+      color: var(--ink-muted);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-quiet:hover { color: var(--ink); border-color: var(--line-strong); }
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: min(680px, calc(100dvh - 70px));
+      display: flex;
+      align-items: center;
+      padding: 64px 0 72px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 68% center;
+    }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(8, 13, 20, 0.96) 0%, rgba(8, 13, 20, 0.88) 44%, rgba(8, 13, 20, 0.34) 76%, rgba(8, 13, 20, 0.18) 100%),
+        linear-gradient(180deg, rgba(8, 13, 20, 0.25) 0%, rgba(8, 13, 20, 0.85) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 610px;
+    }
+    .hero-kicker {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.45rem, 5.2vw, 4.1rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+    .hero-lead {
+      margin: 0 0 28px;
+      font-size: 1.12rem;
+      color: var(--ink-muted);
+      max-width: 52ch;
+      text-wrap: pretty;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .release-meta {
+      margin: 16px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--ink-dim);
+      min-height: 1.4em;
+    }
+
+    /* Sections */
+    section { padding: 80px 0; }
+    .section-border { border-bottom: 1px solid var(--line); }
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+    .section-lead {
+      margin: 0;
+      font-size: 1.04rem;
+      color: var(--ink-muted);
+      max-width: 62ch;
+      text-wrap: pretty;
+    }
+
+    /* Asymmetric Capabilities Band */
+    .cap-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: start;
+    }
+    .cap-feature-shot {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elev);
+    }
+    .cap-feature-shot img { width: 100%; }
+    .cap-caption {
+      padding: 14px 18px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--line);
+    }
+    .cap-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0;
+    }
+    .cap-list li {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .cap-list li:first-child { padding-top: 0; }
+    .cap-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .cap-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      margin-top: 2px;
+    }
+    .cap-list h3 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .cap-list p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      text-wrap: pretty;
+    }
+
+    /* Benchmark Band */
+    .bench-band {
+      background: var(--bg-elev);
+    }
+    .bench-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 32px;
+      align-items: start;
+    }
+    .bench-table-wrap {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 24px;
+    }
+    .bench-device {
+      margin: 0 0 18px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--accent);
+    }
+    .bench-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+    .bench-table th {
+      text-align: left;
+      padding: 0 8px 12px 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .bench-table th:not(:first-child),
+    .bench-table td:not(:first-child) {
+      text-align: right;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      padding-left: 10px;
+    }
+    .bench-table td {
+      padding: 13px 8px 13px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .bench-table tbody tr:last-child td { border-bottom: 0; }
+    .bench-before { color: var(--ink-dim); }
+    .bench-after { font-weight: 700; color: var(--ink); }
+    .bench-gain { font-weight: 700; color: var(--green); }
+    .bench-note {
+      margin: 16px 0 0;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+    .bench-shots {
+      display: grid;
+      gap: 18px;
+    }
+    .bench-shots-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .shot-button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      overflow: hidden;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .shot-button:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+      }
+    }
+    .shot-button:active { transform: scale(0.985); }
+    .shot-button img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .shot-caption {
+      display: block;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      border-top: 1px solid var(--line);
+    }
+
+    /* Gallery Grid (Asymmetric: 2 wide top + 3 bottom) */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 20px;
+    }
+    .gallery-item-wide { grid-column: span 3; }
+    .gallery-item-third { grid-column: span 2; }
+    .gallery-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    /* Install Tabs Section */
+    .install-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .tab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--bg-elev);
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .tab-btn:hover:not([aria-selected="true"]) {
+        background: var(--bg-panel);
+        color: var(--ink);
+      }
+    }
+    .tab-panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 28px;
+    }
+    .tab-panel[hidden] { display: none; }
+    .tab-panel h3 {
+      margin: 0 0 10px;
+      font-size: 1.32rem;
+      font-weight: 700;
+    }
+    .tab-panel p {
+      margin: 0 0 18px;
+      color: var(--ink-muted);
+      max-width: 64ch;
+    }
+    .step-list {
+      margin: 0;
+      padding: 0 0 0 22px;
+      display: grid;
+      gap: 10px;
+      color: var(--ink);
+    }
+    .step-list li { padding-left: 4px; }
+    .req-strip {
+      margin-top: 28px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 32px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+    .req-strip strong { color: var(--ink); font-weight: 700; }
+
+    /* Footer */
+    .site-footer {
+      padding: 48px 0 56px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-elev);
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 28px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 22px;
+      font-weight: 600;
+    }
+    .footer-links a {
+      color: var(--ink);
+      transition: color 160ms var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .footer-links a:hover { color: var(--accent); }
+    }
+    .footer-legal {
+      margin: 18px 0 0;
+      max-width: 72ch;
+      font-size: 0.84rem;
+      color: var(--ink-dim);
+    }
+
+    /* Native Modal Lightbox Dialog (Modern Web Guidance) */
+    dialog.lightbox {
+      margin: auto;
+      padding: 0;
+      max-width: min(94vw, 1320px);
+      max-height: 92dvh;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-elev);
+      color: var(--ink);
+      overflow: hidden;
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+    dialog.lightbox[open] {
+      opacity: 1;
+      transform: scale(1);
+    }
+    @starting-style {
+      dialog.lightbox[open] {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+    }
+    dialog.lightbox:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.lightbox::backdrop {
+      background: rgba(4, 8, 14, 0.84);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .lightbox-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+    .lightbox-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-panel);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover { border-color: var(--accent); background: var(--bg-hover); }
+    }
+    .lightbox-stage {
+      padding: 12px;
+      background: #050910;
+      display: flex;
+      justify-content: center;
+    }
+    .lightbox-stage img {
+      max-height: calc(92dvh - 88px);
+      width: auto;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .cap-layout, .bench-grid, .install-shell { grid-template-columns: 1fr; }
+      .tab-list { flex-direction: row; flex-wrap: wrap; }
+      .tab-btn { width: auto; flex: 1 1 170px; }
+      .gallery-item-wide, .gallery-item-third { grid-column: span 3; }
+    }
+    @media (max-width: 680px) {
+      section { padding: 56px 0; }
+      .hero { min-height: auto; padding: 48px 0 56px; }
+      .hero-bg img { object-position: 78% center; opacity: 0.48; }
+      .bench-shots-row { grid-template-columns: 1fr; }
+      .gallery-item-wide, .gallery-item-third { grid-column: span 6; }
+      .header-cta { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .btn, .shot-button, .tab-btn, .bench-table-wrap, dialog.lightbox {
+        border: 1px solid ButtonText;
+      }
+      .btn-primary {
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <img src="assets/app-icon.png" alt="" width="34" height="34" />
+        <span>FORGED ALLIANCE</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#benchmark" data-i18n="nav_benchmark">Benchmark</a>
+        <a href="#screenshots" data-i18n="nav_screens">Screenshots</a>
+        <a href="#install" data-i18n="nav_install">Install</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+        </div>
+        <a class="btn btn-primary header-cta" id="headerDownloadBtn" href="https://github.com/Tsifrokayf/ForgedAlliance-Android/releases/latest">
+          <i class="ti ti-download" aria-hidden="true"></i>
+          <span data-i18n="nav_download">Download APK</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true">
+        <img src="assets/hero-art.jpg" alt="" width="1600" height="900" fetchpriority="high" />
+        <div class="hero-scrim"></div>
+      </div>
+
+      <div class="wrap">
+        <div class="hero-content">
+          <p class="hero-kicker" data-i18n="hero_kicker">Native ARM64 Vulkan Engine Port</p>
+          <h1 data-i18n="hero_title">Supreme Commander: Forged Alliance on ARM64</h1>
+          <p class="hero-lead" data-i18n="hero_lead">
+            Built on the reconstructed C++20 scfa-re engine with 60 FPS Vulkan rendering, direct SteamPipe download, offline FAF 3841 multiplayer, AI bot benchmark, and in-app GitHub updates.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" id="heroDownloadBtn" href="https://github.com/Tsifrokayf/ForgedAlliance-Android/releases/latest">
+              <i class="ti ti-download" aria-hidden="true"></i>
+              <span data-i18n="hero_cta_dl">Download ForgedAlliance-arm64.apk</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/Tsifrokayf/ForgedAlliance-Android" target="_blank" rel="noopener">
+              <i class="ti ti-brand-github" aria-hidden="true"></i>
+              <span data-i18n="hero_cta_gh">GitHub Repository</span>
+            </a>
+            <a class="btn btn-quiet" href="https://pay.cloudtips.ru/p/d783fec6" target="_blank" rel="noopener">
+              <i class="ti ti-heart" aria-hidden="true"></i>
+              <span data-i18n="hero_cta_donate">Support</span>
+            </a>
+          </div>
+          <p class="release-meta" id="releaseMeta" aria-live="polite" data-i18n="release_loading">
+            Checking latest GitHub release...
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-border" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="feat_title">Engineered for real matches, not just booting the menu</h2>
+          <p class="section-lead" data-i18n="feat_lead">
+            No Wine, no Box64, no x86 translation layers. Every subsystem runs natively on ARM64 and Vulkan with practical tools built directly into the port.
+          </p>
+        </div>
+
+        <div class="cap-layout">
+          <figure class="cap-feature-shot" style="margin: 0;">
+            <img id="featureMainImg" src="assets/screen-ingame.jpg" alt="Forged Alliance live match running at 60 FPS on Xiaomi Pad 5" width="1440" height="900" loading="lazy" />
+            <figcaption class="cap-caption" data-i18n="feat_shot_cap">
+              Xiaomi Pad 5 (Snapdragon 860, Adreno 640, 2560x1600): locked 60 FPS (16.7 ms) with Griff touch controls and live hardware telemetry.
+            </figcaption>
+          </figure>
+
+          <ul class="cap-list">
+            <li>
+              <span class="cap-icon" aria-hidden="true"><i class="ti ti-cloud-download"></i></span>
+              <div>
+                <h3 data-i18n="f1_t">Direct In-App Steam Download</h3>
+                <p data-i18n="f1_d">Sign in via QR code or password with Steam Guard 2FA and download your owned Forged Alliance files (AppID 9420) straight to the device with SHA-1 chunk verification and background resume.</p>
+              </div>
+            </li>
+            <li>
+              <span class="cap-icon" aria-hidden="true"><i class="ti ti-world"></i></span>
+              <div>
+                <h3 data-i18n="f2_t">Built-in FAF 3841 & Live Updates</h3>
+                <p data-i18n="f2_d">Ready for skirmish and Forged Alliance Forever multiplayer immediately after importing base assets, with one-tap updates from FAForever releases.</p>
+              </div>
+            </li>
+            <li>
+              <span class="cap-icon" aria-hidden="true"><i class="ti ti-gauge"></i></span>
+              <div>
+                <h3 data-i18n="f3_t">Griff Touch HUD, FPS/Temp & Auto-60</h3>
+                <p data-i18n="f3_d">Toggle the live FPS, frame-time, SoC temperature, and battery overlay or enable dynamic Auto-60 FPS scaling directly inside Griff's Keys menu during a match.</p>
+              </div>
+            </li>
+            <li>
+              <span class="cap-icon" aria-hidden="true"><i class="ti ti-refresh"></i></span>
+              <div>
+                <h3 data-i18n="f4_t">In-App GitHub Updater & EN/RU Sync</h3>
+                <p data-i18n="f4_d">Both the Glass Launcher notification bell and Setup Hub download ForgedAlliance-arm64.apk in-app and open the system installer. Switching EN/RU updates both Java screens and the game UI.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-border bench-band" id="benchmark">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="hero-kicker" data-i18n="bench_kicker">Measured on real hardware</p>
+          <h2 data-i18n="bench_title">2-Scene AI Bot Benchmark & Auto-60 FPS</h2>
+          <p class="section-lead" data-i18n="bench_lead">
+            Launch real GPU-bound bot clashes on Seton's Clutch straight from the launcher. The port measures average FPS and 1% lows, then configures graphics preset, render scale, and dynamic scaling automatically.
+          </p>
+        </div>
+
+        <div class="bench-grid">
+          <div class="bench-table-wrap">
+            <p class="bench-device">Xiaomi Pad 5 (nabu) / Snapdragon 860 / Adreno 640 / 2560x1600</p>
+            <table class="bench-table">
+              <thead>
+                <tr>
+                  <th data-i18n="bt_col_scene">Scenario</th>
+                  <th data-i18n="bt_col_med">Medium</th>
+                  <th data-i18n="bt_col_auto">Auto-60</th>
+                  <th data-i18n="bt_col_gain">Gain</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-i18n="bt_r1">Scene 1: Normal (~92 T1/T2 units)</td>
+                  <td class="bench-before">28.9 FPS</td>
+                  <td class="bench-after">39.7 FPS</td>
+                  <td class="bench-gain">+37%</td>
+                </tr>
+                <tr>
+                  <td data-i18n="bt_r2">Scene 1: 1% Low</td>
+                  <td class="bench-before">14.3 FPS</td>
+                  <td class="bench-after">24.4 FPS</td>
+                  <td class="bench-gain">+71%</td>
+                </tr>
+                <tr>
+                  <td data-i18n="bt_r3">Scene 2: Heavy (~230 T3 + 4 Exp.)</td>
+                  <td class="bench-before">22.5 FPS</td>
+                  <td class="bench-after">32.4 FPS</td>
+                  <td class="bench-gain">+44%</td>
+                </tr>
+                <tr>
+                  <td data-i18n="bt_r4">Scene 2: 1% Low</td>
+                  <td class="bench-before">9.6 FPS</td>
+                  <td class="bench-after">13.8 FPS</td>
+                  <td class="bench-gain">+44%</td>
+                </tr>
+                <tr>
+                  <td data-i18n="bt_r5">Skirmish Gameplay Start</td>
+                  <td class="bench-before">48.0 FPS</td>
+                  <td class="bench-after">60.0 FPS</td>
+                  <td class="bench-gain" data-i18n="bt_locked">Locked 60</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="bench-note" data-i18n="bench_note">
+              Dynamic resolution scaling automatically lowers pixel load when Experimentals clash and restores crispness when the camera pulls back.
+            </p>
+          </div>
+
+          <div class="bench-shots">
+            <button type="button" class="shot-button" data-gallery-idx="5">
+              <img src="assets/screen-bench-results.jpg" alt="Glass benchmark results dialog with Auto-60 FPS recommendation" width="1440" height="900" loading="lazy" />
+              <span class="shot-caption" data-i18n="bs_res">Results & One-Tap Auto-60 FPS Calibration</span>
+            </button>
+            <div class="bench-shots-row">
+              <button type="button" class="shot-button" data-gallery-idx="3">
+                <img src="assets/screen-bench-normal.jpg" alt="Benchmark Scene 1 normal battle" width="1440" height="900" loading="lazy" />
+                <span class="shot-caption" data-i18n="bs_s1">Scene 1/2: Normal Battle</span>
+              </button>
+              <button type="button" class="shot-button" data-gallery-idx="4">
+                <img src="assets/screen-bench-heavy.jpg" alt="Benchmark Scene 2 heavy battle with Experimentals" width="1440" height="900" loading="lazy" />
+                <span class="shot-caption" data-i18n="bs_s2">Scene 2/2: Heavy Experimentals</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-border" id="screenshots">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="gal_title">Captured directly on Xiaomi Pad 5</h2>
+          <p class="section-lead" data-i18n="gal_lead">
+            Select any screen to inspect full resolution. Every screenshot below comes straight from real hardware running ForgedAlliance-arm64.apk.
+          </p>
+        </div>
+
+        <div class="gallery-grid">
+          <button type="button" class="shot-button gallery-item-wide" data-gallery-idx="0">
+            <img id="galLauncherImg" src="assets/screen-launcher.jpg" alt="Glass Launcher lobby browser" width="1440" height="900" loading="lazy" />
+            <span class="shot-caption">
+              <span data-i18n="g0_t">Glass Launcher & FAF Lobbies</span>
+              <span class="gallery-sub" data-i18n="g0_d">Custom games, skirmish, replays, benchmark button, and GitHub release notifications</span>
+            </span>
+          </button>
+
+          <button type="button" class="shot-button gallery-item-wide" data-gallery-idx="1">
+            <img src="assets/screen-ingame.jpg" alt="In-game 60 FPS match on Seton's Clutch" width="1440" height="900" loading="lazy" />
+            <span class="shot-caption">
+              <span data-i18n="g1_t">Live 60 FPS Match & Touch Rail</span>
+              <span class="gallery-sub" data-i18n="g1_d">Native Vulkan renderer with crisp UI scaling, command bar, and live telemetry pill</span>
+            </span>
+          </button>
+
+          <button type="button" class="shot-button gallery-item-third" data-gallery-idx="2">
+            <img src="assets/screen-griff-keys.jpg" alt="Griff Keys menu showing FPS/Temp and Auto 60 FPS toggles" width="1440" height="900" loading="lazy" />
+            <span class="shot-caption">
+              <span data-i18n="g2_t">Griff Keys Menu</span>
+              <span class="gallery-sub" data-i18n="g2_d">In-match FPS & Temp and Auto 60 FPS toggles</span>
+            </span>
+          </button>
+
+          <button type="button" class="shot-button gallery-item-third" data-gallery-idx="6">
+            <img id="galSetupImg" src="assets/screen-setup.jpg" alt="Setup Hub with Steam direct download, PC Wi-Fi sync, and FAF 3841" width="1440" height="900" loading="lazy" />
+            <span class="shot-caption">
+              <span data-i18n="g6_t">Setup Hub (EN / RU)</span>
+              <span class="gallery-sub" data-i18n="g6_d">Steam direct download, PC Wi-Fi QR/PIN, local import, FAF updates</span>
+            </span>
+          </button>
+
+          <button type="button" class="shot-button gallery-item-third" data-gallery-idx="4">
+            <img src="assets/screen-bench-heavy.jpg" alt="Heavy bot benchmark scene with Experimentals" width="1440" height="900" loading="lazy" />
+            <span class="shot-caption">
+              <span data-i18n="g4_t">Heavy Experimental Clash</span>
+              <span class="gallery-sub" data-i18n="g4_d">Live GPU stress scene with Monkeylord, Colossus, navy, and air</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="inst_title">Four ways to supply your game files</h2>
+          <p class="section-lead" data-i18n="inst_lead">
+            The APK ships with the native engine and FAF 3841 game logic ready to run. Supply the copyrighted base assets from your legal copy of Forged Alliance using whichever method fits best.
+          </p>
+        </div>
+
+        <div class="install-shell">
+          <div class="tab-list" role="tablist" aria-label="Installation methods">
+            <button type="button" class="tab-btn" role="tab" id="tab-steam" aria-controls="panel-steam" aria-selected="true">
+              <i class="ti ti-brand-steam" aria-hidden="true"></i>
+              <span data-i18n="t_steam">Steam Direct</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-wifi" aria-controls="panel-wifi" aria-selected="false">
+              <i class="ti ti-wifi" aria-hidden="true"></i>
+              <span data-i18n="t_wifi">PC Wi-Fi Transfer</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-local" aria-controls="panel-local" aria-selected="false">
+              <i class="ti ti-folder" aria-hidden="true"></i>
+              <span data-i18n="t_local">Folder or Archive</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-updates" aria-controls="panel-updates" aria-selected="false">
+              <i class="ti ti-refresh" aria-hidden="true"></i>
+              <span data-i18n="t_updates">Updates & FAF</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="tab-panel" role="tabpanel" id="panel-steam" aria-labelledby="tab-steam">
+              <h3 data-i18n="p_steam_t">Download straight from Steam without a PC</h3>
+              <p data-i18n="p_steam_d">Built-in SteamPipe client downloads your owned Supreme Commander: Forged Alliance depot directly on the tablet or phone.</p>
+              <ol class="step-list">
+                <li data-i18n="p_steam_1">Install ForgedAlliance-arm64.apk and open Setup Hub.</li>
+                <li data-i18n="p_steam_2">Tap Download via Steam and sign in with Steam Mobile QR code or username/password (Steam Guard 2FA supported).</li>
+                <li data-i18n="p_steam_3">Wait for the multi-stream download and automatic SHA-1 verification to finish (continues in the background with notification progress).</li>
+                <li data-i18n="p_steam_4">Tap Play. FAF 3841 is already bundled and ready.</li>
+              </ol>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-wifi" aria-labelledby="tab-wifi" hidden>
+              <h3 data-i18n="p_wifi_t">Transfer assets, custom maps, and UI mods over local Wi-Fi</h3>
+              <p data-i18n="p_wifi_d">Fastest path if you already run scfa-re on your desktop PC on the same home network.</p>
+              <ol class="step-list">
+                <li data-i18n="p_wifi_1">On PC, open Settings -> Send to Phone inside scfa-re to display the QR code and PIN.</li>
+                <li data-i18n="p_wifi_2">On your mobile device, tap Scan QR or PC / UI Mods on the Setup screen.</li>
+                <li data-i18n="p_wifi_3">Missing game files, maps, and UI mods sync directly over LAN while preserving saves and replays.</li>
+              </ol>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-local" aria-labelledby="tab-local" hidden>
+              <h3 data-i18n="p_local_t">Import from device storage or compressed archives</h3>
+              <p data-i18n="p_local_d">Copy your Forged Alliance folder or pack it into a ZIP, 7Z, or RAR archive and import offline.</p>
+              <ol class="step-list">
+                <li data-i18n="p_local_1">Place the Forged Alliance installation folder or archive (.zip, .7z, .rar) anywhere on device storage.</li>
+                <li data-i18n="p_local_2">Tap FA Folder or ZIP/7Z/RAR Archive on the Setup screen and select it.</li>
+                <li data-i18n="p_local_3">The importer extracts only what the engine needs and verifies files before launch.</li>
+              </ol>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-updates" aria-labelledby="tab-updates" hidden>
+              <h3 data-i18n="p_upd_t">One-tap in-app APK and FAF updates</h3>
+              <p data-i18n="p_upd_d">No manual browser hunting for new builds. Everything updates directly from GitHub releases.</p>
+              <ol class="step-list">
+                <li data-i18n="p_upd_1">When a new port release ships on Tsifrokayf/ForgedAlliance-Android, both the Setup Hub and the in-game Launcher notify you.</li>
+                <li data-i18n="p_upd_2">Tap Download to fetch ForgedAlliance-arm64.apk in-app with live progress and launch the system installer immediately.</li>
+                <li data-i18n="p_upd_3">Tap Update FAF Files anytime to pull the newest FAForever/fa balance and UI release.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="req-strip">
+          <div><strong data-i18n="req_arch_l">Architecture:</strong> <span data-i18n="req_arch_v">ARM64 (aarch64)</span></div>
+          <div><strong data-i18n="req_gpu_l">Graphics API:</strong> <span data-i18n="req_gpu_v">Vulkan 1.1+ (Adreno / Mali / Xclipse)</span></div>
+          <div><strong data-i18n="req_disk_l">Free storage:</strong> <span data-i18n="req_disk_v">4 GB minimum</span></div>
+          <div><strong data-i18n="req_copy_l">Requirement:</strong> <span data-i18n="req_copy_v">Legal copy of Supreme Commander: Forged Alliance</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <strong style="color: var(--ink);">Forged Alliance ARM64 Port by Tsifrokayf</strong>
+          <div style="margin-top: 6px;" data-i18n="foot_credits">
+            Based on Draiget/scfa-re (AGPL-3.0) and Forged Alliance Forever (FAForever/fa).
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/Tsifrokayf/ForgedAlliance-Android" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/Tsifrokayf/ForgedAlliance-Android/releases" target="_blank" rel="noopener" data-i18n="foot_releases">Releases</a>
+          <a href="https://github.com/Draiget/scfa-re" target="_blank" rel="noopener">Draiget/scfa-re</a>
+          <a href="https://github.com/FAForever/fa" target="_blank" rel="noopener">FAForever/fa</a>
+          <a href="https://pay.cloudtips.ru/p/d783fec6" target="_blank" rel="noopener" data-i18n="foot_donate">Support (CloudTips)</a>
+        </div>
+      </div>
+
+      <p class="footer-legal" data-i18n="foot_legal">
+        Licensed under GNU AGPL-3.0. No copyrighted Forged Alliance assets are included in this repository or APK. Supreme Commander: Forged Alliance belongs to its respective rights holders.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Accessible Native Lightbox Dialog with closedby="any" + Safari fallback -->
+  <dialog class="lightbox" id="lightboxDialog" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="lightbox-bar">
+      <h2 class="lightbox-title" id="lightboxTitle">Screenshot</h2>
+      <div class="lightbox-controls">
+        <button type="button" class="icon-btn" id="lbPrev" aria-label="Previous screenshot">
+          <i class="ti ti-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-btn" id="lbNext" aria-label="Next screenshot">
+          <i class="ti ti-chevron-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-btn" id="lbClose" aria-label="Close preview">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lbImg" src="" alt="" />
+    </div>
+  </dialog>
+
+  <script>
+    const REPO = "Tsifrokayf/ForgedAlliance-Android";
+    const FALLBACK_RELEASE_URL = `https://github.com/${REPO}/releases/latest`;
+
+    const I18N = {
+      en: {
+        skip: "Skip to content",
+        nav_features: "Features",
+        nav_benchmark: "Benchmark",
+        nav_screens: "Screenshots",
+        nav_install: "Install",
+        nav_download: "Download APK",
+        hero_kicker: "Native ARM64 Vulkan Engine Port",
+        hero_title: "Supreme Commander: Forged Alliance on ARM64",
+        hero_lead: "Built on the reconstructed C++20 scfa-re engine with 60 FPS Vulkan rendering, direct SteamPipe download, offline FAF 3841 multiplayer, AI bot benchmark, and in-app GitHub updates.",
+        hero_cta_dl: "Download ForgedAlliance-arm64.apk",
+        hero_cta_gh: "GitHub Repository",
+        hero_cta_donate: "Support",
+        release_loading: "Checking latest GitHub release...",
+        release_fallback: "Latest release: ForgedAlliance-arm64.apk on GitHub Releases",
+        feat_title: "Engineered for real matches, not just booting the menu",
+        feat_lead: "No Wine, no Box64, no x86 translation layers. Every subsystem runs natively on ARM64 and Vulkan with practical tools built directly into the port.",
+        feat_shot_cap: "Xiaomi Pad 5 (Snapdragon 860, Adreno 640, 2560x1600): locked 60 FPS (16.7 ms) with Griff touch controls and live hardware telemetry.",
+        f1_t: "Direct In-App Steam Download",
+        f1_d: "Sign in via QR code or password with Steam Guard 2FA and download your owned Forged Alliance files (AppID 9420) straight to the device with SHA-1 chunk verification and background resume.",
+        f2_t: "Built-in FAF 3841 & Live Updates",
+        f2_d: "Ready for skirmish and Forged Alliance Forever multiplayer immediately after importing base assets, with one-tap updates from FAForever releases.",
+        f3_t: "Griff Touch HUD, FPS/Temp & Auto-60",
+        f3_d: "Toggle the live FPS, frame-time, SoC temperature, and battery overlay or enable dynamic Auto-60 FPS scaling directly inside Griff's Keys menu during a match.",
+        f4_t: "In-App GitHub Updater & EN/RU Sync",
+        f4_d: "Both the Glass Launcher notification bell and Setup Hub download ForgedAlliance-arm64.apk in-app and open the system installer. Switching EN/RU updates both Java screens and the game UI.",
+        bench_kicker: "Measured on real hardware",
+        bench_title: "2-Scene AI Bot Benchmark & Auto-60 FPS",
+        bench_lead: "Launch real GPU-bound bot clashes on Seton's Clutch straight from the launcher. The port measures average FPS and 1% lows, then configures graphics preset, render scale, and dynamic scaling automatically.",
+        bt_col_scene: "Scenario",
+        bt_col_med: "Medium",
+        bt_col_auto: "Auto-60",
+        bt_col_gain: "Gain",
+        bt_r1: "Scene 1: Normal (~92 T1/T2 units)",
+        bt_r2: "Scene 1: 1% Low",
+        bt_r3: "Scene 2: Heavy (~230 T3 + 4 Exp.)",
+        bt_r4: "Scene 2: 1% Low",
+        bt_r5: "Skirmish Gameplay Start",
+        bt_locked: "Locked 60",
+        bench_note: "Dynamic resolution scaling automatically lowers pixel load when Experimentals clash and restores crispness when the camera pulls back.",
+        bs_res: "Results & One-Tap Auto-60 FPS Calibration",
+        bs_s1: "Scene 1/2: Normal Battle",
+        bs_s2: "Scene 2/2: Heavy Experimentals",
+        gal_title: "Captured directly on Xiaomi Pad 5",
+        gal_lead: "Select any screen to inspect full resolution. Every screenshot below comes straight from real hardware running ForgedAlliance-arm64.apk.",
+        g0_t: "Glass Launcher & FAF Lobbies",
+        g0_d: "Custom games, skirmish, replays, benchmark button, and GitHub release notifications",
+        g1_t: "Live 60 FPS Match & Touch Rail",
+        g1_d: "Native Vulkan renderer with crisp UI scaling, command bar, and live telemetry pill",
+        g2_t: "Griff Keys Menu",
+        g2_d: "In-match FPS & Temp and Auto 60 FPS toggles",
+        g6_t: "Setup Hub (EN / RU)",
+        g6_d: "Steam direct download, PC Wi-Fi QR/PIN, local import, FAF updates",
+        g4_t: "Heavy Experimental Clash",
+        g4_d: "Live GPU stress scene with Monkeylord, Colossus, navy, and air",
+        inst_title: "Four ways to supply your game files",
+        inst_lead: "The APK ships with the native engine and FAF 3841 game logic ready to run. Supply the copyrighted base assets from your legal copy of Forged Alliance using whichever method fits best.",
+        t_steam: "Steam Direct",
+        t_wifi: "PC Wi-Fi Transfer",
+        t_local: "Folder or Archive",
+        t_updates: "Updates & FAF",
+        p_steam_t: "Download straight from Steam without a PC",
+        p_steam_d: "Built-in SteamPipe client downloads your owned Supreme Commander: Forged Alliance depot directly on the tablet or phone.",
+        p_steam_1: "Install ForgedAlliance-arm64.apk and open Setup Hub.",
+        p_steam_2: "Tap Download via Steam and sign in with Steam Mobile QR code or username/password (Steam Guard 2FA supported).",
+        p_steam_3: "Wait for the multi-stream download and automatic SHA-1 verification to finish (continues in the background with notification progress).",
+        p_steam_4: "Tap Play. FAF 3841 is already bundled and ready.",
+        p_wifi_t: "Transfer assets, custom maps, and UI mods over local Wi-Fi",
+        p_wifi_d: "Fastest path if you already run scfa-re on your desktop PC on the same home network.",
+        p_wifi_1: "On PC, open Settings -> Send to Phone inside scfa-re to display the QR code and PIN.",
+        p_wifi_2: "On your mobile device, tap Scan QR or PC / UI Mods on the Setup screen.",
+        p_wifi_3: "Missing game files, maps, and UI mods sync directly over LAN while preserving saves and replays.",
+        p_local_t: "Import from device storage or compressed archives",
+        p_local_d: "Copy your Forged Alliance folder or pack it into a ZIP, 7Z, or RAR archive and import offline.",
+        p_local_1: "Place the Forged Alliance installation folder or archive (.zip, .7z, .rar) anywhere on device storage.",
+        p_local_2: "Tap FA Folder or ZIP/7Z/RAR Archive on the Setup screen and select it.",
+        p_local_3: "The importer extracts only what the engine needs and verifies files before launch.",
+        p_upd_t: "One-tap in-app APK and FAF updates",
+        p_upd_d: "No manual browser hunting for new builds. Everything updates directly from GitHub releases.",
+        p_upd_1: "When a new port release ships on Tsifrokayf/ForgedAlliance-Android, both the Setup Hub and the in-game Launcher notify you.",
+        p_upd_2: "Tap Download to fetch ForgedAlliance-arm64.apk in-app with live progress and launch the system installer immediately.",
+        p_upd_3: "Tap Update FAF Files anytime to pull the newest FAForever/fa balance and UI release.",
+        req_arch_l: "Architecture:",
+        req_arch_v: "ARM64 (aarch64)",
+        req_gpu_l: "Graphics API:",
+        req_gpu_v: "Vulkan 1.1+ (Adreno / Mali / Xclipse)",
+        req_disk_l: "Free storage:",
+        req_disk_v: "4 GB minimum",
+        req_copy_l: "Requirement:",
+        req_copy_v: "Legal copy of Supreme Commander: Forged Alliance",
+        foot_credits: "Based on Draiget/scfa-re (AGPL-3.0) and Forged Alliance Forever (FAForever/fa).",
+        foot_releases: "Releases",
+        foot_donate: "Support (CloudTips)",
+        foot_legal: "Licensed under GNU AGPL-3.0. No copyrighted Forged Alliance assets are included in this repository or APK. Supreme Commander: Forged Alliance belongs to its respective rights holders."
+      },
+      ru: {
+        skip: "Перейти к содержимому",
+        nav_features: "Возможности",
+        nav_benchmark: "Бенчмарк",
+        nav_screens: "Скриншоты",
+        nav_install: "Установка",
+        nav_download: "Скачать APK",
+        hero_kicker: "Нативный ARM64 Vulkan порт движка",
+        hero_title: "Supreme Commander: Forged Alliance на ARM64",
+        hero_lead: "На базе воссозданного C++20 движка scfa-re: 60 FPS на Vulkan, прямая загрузка из Steam, встроенный FAF 3841, 2-сценовый ИИ-бенчмарк и обновления с GitHub прямо в приложении.",
+        hero_cta_dl: "Скачать ForgedAlliance-arm64.apk",
+        hero_cta_gh: "Репозиторий GitHub",
+        hero_cta_donate: "Поддержать",
+        release_loading: "Проверка последнего релиза на GitHub...",
+        release_fallback: "Последний релиз: ForgedAlliance-arm64.apk на GitHub Releases",
+        feat_title: "Сделано для реальных боёв, а не просто запуска меню",
+        feat_lead: "Без Wine, Box64 и эмуляции x86. Весь движок работает нативно на ARM64 и Vulkan с удобными инструментами прямо внутри порта.",
+        feat_shot_cap: "Xiaomi Pad 5 (Snapdragon 860, Adreno 640, 2560x1600): стабильные 60 FPS (16.7 мс), сенсорная панель Griff и живая телеметрия.",
+        f1_t: "Прямая загрузка из Steam в приложении",
+        f1_d: "Вход по QR-коду или логину с Steam Guard 2FA и многопоточная загрузка купленной Forged Alliance (AppID 9420) сразу на устройство с SHA-1 проверкой и докачкой в фоне.",
+        f2_t: "Встроенный FAF 3841 и обновления",
+        f2_d: "Схватка и онлайн-лобби Forged Alliance Forever готовы сразу после добавления базовых файлов, а свежие версии FAF обновляются одной кнопкой.",
+        f3_t: "Сенсорный HUD Griff, FPS/темп. и Авто 60 FPS",
+        f3_d: "Счётчик FPS, времени кадра, температуры и заряда, а также динамический режим Авто 60 FPS включаются прямо в меню Griff во время матча.",
+        f4_t: "Авто-обновления с GitHub и RU/EN синхронизация",
+        f4_d: "Колокольчик в лаунчере и мастер установки сами скачивают ForgedAlliance-arm64.apk внутри приложения и открывают установку. Переключатель RU/EN меняет язык и в игре.",
+        bench_kicker: "Замеры на реальном устройстве",
+        bench_title: "2-сценовый ИИ-бенчмарк и Авто-60 FPS",
+        bench_lead: "Запустите реальные бои ботов на Seton's Clutch прямо из лаунчера. Порт измерит средний FPS и 1% Low, после чего сам выставит профиль графики, масштаб рендера и динамическое удержание 60 FPS.",
+        bt_col_scene: "Сценарий",
+        bt_col_med: "Средние",
+        bt_col_auto: "Авто-60",
+        bt_col_gain: "Прирост",
+        bt_r1: "Сцена 1: Обычная (~92 юнита T1/T2)",
+        bt_r2: "Сцена 1: 1% Low",
+        bt_r3: "Сцена 2: Тяжёлая (~230 T3 + 4 Эксп.)",
+        bt_r4: "Сцена 2: 1% Low",
+        bt_r5: "Старт схватки (геймплей)",
+        bt_locked: "Стабильные 60",
+        bench_note: "Динамический масштаб автоматически снижает нагрузку на GPU при столкновении Экспериментальных и возвращает чёткость, когда бой стихает.",
+        bs_res: "Результаты и настройка Авто-60 FPS в один клик",
+        bs_s1: "Сцена 1/2: Обычный бой",
+        bs_s2: "Сцена 2/2: Тяжёлые Экспериментальные",
+        gal_title: "Реальные скриншоты с Xiaomi Pad 5",
+        gal_lead: "Нажмите на любой скриншот, чтобы открыть в полном разрешении. Все кадры сняты напрямую с устройства на сборке ForgedAlliance-arm64.apk.",
+        g0_t: "Лаунчер Glass и онлайн-лобби FAF",
+        g0_d: "Свои игры, схватка, реплеи, кнопка бенчмарка и уведомления об обновлениях с GitHub",
+        g1_t: "60 FPS в бою и сенсорная панель",
+        g1_d: "Нативный рендер Vulkan, чёткий интерфейс, панель приказов и телеметрия FPS",
+        g2_t: "Меню кнопок Griff",
+        g2_d: "Переключатели «FPS и темп.» и «Авто 60 FPS» прямо во время матча",
+        g6_t: "Мастер установки (RU / EN)",
+        g6_d: "Загрузка из Steam, перенос с ПК по Wi-Fi QR/PIN, импорт архивов и FAF",
+        g4_t: "Тяжёлый бой Экспериментальных",
+        g4_d: "Живая стресс-сцена GPU с Monkeylord, Colossus, флотом и авиацией",
+        inst_title: "Четыре способа добавить файлы игры",
+        inst_lead: "APK уже содержит нативный движок и логику FAF 3841. Добавьте базовые файлы вашей лицензионной Forged Alliance любым удобным способом.",
+        t_steam: "Через Steam",
+        t_wifi: "С ПК по Wi-Fi",
+        t_local: "Папка / Архив",
+        t_updates: "Обновления и FAF",
+        p_steam_t: "Прямая загрузка из Steam без компьютера",
+        p_steam_d: "Встроенный клиент SteamPipe скачивает вашу купленную копию Supreme Commander: Forged Alliance прямо на планшет или телефон.",
+        p_steam_1: "Установите ForgedAlliance-arm64.apk и откройте мастер установки.",
+        p_steam_2: "Нажмите «Скачать через Steam» и войдите по QR-коду Steam Mobile или логину/паролю (поддерживается Steam Guard 2FA).",
+        p_steam_3: "Дождитесь завершения многопоточной загрузки и автоматической SHA-1 проверки (работает в фоне с прогрессом в шторке).",
+        p_steam_4: "Нажмите «ИГРАТЬ». Файлы FAF 3841 уже вшиты и готовы к бою.",
+        p_wifi_t: "Перенос игры, карт и UI-модов с ПК по Wi-Fi",
+        p_wifi_d: "Самый быстрый вариант, если на компьютере в домашней сети уже стоит десктопная версия scfa-re.",
+        p_wifi_1: "На ПК откройте «Настройки -> На телефон» в scfa-re для показа QR-кода и PIN.",
+        p_wifi_2: "На мобильном устройстве нажмите «Скан QR» или «ПК / UI-моды».",
+        p_wifi_3: "Недостающие файлы игры, карты и UI-моды передадутся по локальной сети без потери сохранений и реплеев.",
+        p_local_t: "Импорт из памяти устройства или архива",
+        p_local_d: "Скопируйте папку с игрой или упакуйте её в ZIP, 7Z или RAR для полностью офлайн-установки.",
+        p_local_1: "Поместите папку с установленной Forged Alliance или архив (.zip, .7z, .rar) в память устройства.",
+        p_local_2: "Нажмите «Папка FA» или «Архив ZIP/7Z/RAR» на стартовом экране и выберите файлы.",
+        p_local_3: "Импортёр сам распакует нужные данные и проверит их перед запуском.",
+        p_upd_t: "Обновления APK и FAF прямо внутри приложения",
+        p_upd_d: "Не нужно каждый раз искать новые сборки вручную в браузере: всё обновляется прямо с GitHub.",
+        p_upd_1: "При выходе новой версии на Tsifrokayf/ForgedAlliance-Android уведомление появится и в лаунчере, и на стартовом экране.",
+        p_upd_2: "Нажмите «Скачать»: приложение само загрузит ForgedAlliance-arm64.apk с полосой прогресса и откроет установщик.",
+        p_upd_3: "Кнопка «Обновить файлы FAF» в любой момент подтягивает свежие патчи из FAForever/fa.",
+        req_arch_l: "Архитектура:",
+        req_arch_v: "ARM64 (aarch64)",
+        req_gpu_l: "Графика:",
+        req_gpu_v: "Vulkan 1.1+ (Adreno / Mali / Xclipse)",
+        req_disk_l: "Свободно на диске:",
+        req_disk_v: "от 4 ГБ",
+        req_copy_l: "Требование:",
+        req_copy_v: "Лицензионная копия Supreme Commander: Forged Alliance",
+        foot_credits: "На базе Draiget/scfa-re (AGPL-3.0) и Forged Alliance Forever (FAForever/fa).",
+        foot_releases: "Релизы",
+        foot_donate: "Поддержать (CloudTips)",
+        foot_legal: "Лицензия GNU AGPL-3.0. Защищённые авторским правом файлы игры не распространяются в репозитории и APK. Права на Supreme Commander: Forged Alliance принадлежат их правообладателям."
+      }
+    };
+
+    const GALLERY_ITEMS = [
+      { srcEn: "assets/screen-launcher.jpg", srcRu: "assets/screen-launcher-ru.jpg", titleEn: "Glass Launcher & FAF Lobbies", titleRu: "Лаунчер Glass и онлайн-лобби FAF" },
+      { srcEn: "assets/screen-ingame.jpg", srcRu: "assets/screen-ingame.jpg", titleEn: "Live 60 FPS Match & Touch HUD", titleRu: "Матч в 60 FPS и сенсорный HUD" },
+      { srcEn: "assets/screen-griff-keys.jpg", srcRu: "assets/screen-griff-keys.jpg", titleEn: "Griff Keys Menu: FPS/Temp & Auto 60 FPS", titleRu: "Меню Griff: FPS/темп. и Авто 60 FPS" },
+      { srcEn: "assets/screen-bench-normal.jpg", srcRu: "assets/screen-bench-normal.jpg", titleEn: "Benchmark Scene 1/2: Normal Battle", titleRu: "Бенчмарк Сцена 1/2: Обычный бой" },
+      { srcEn: "assets/screen-bench-heavy.jpg", srcRu: "assets/screen-bench-heavy.jpg", titleEn: "Benchmark Scene 2/2: Heavy Experimentals", titleRu: "Бенчмарк Сцена 2/2: Тяжёлый бой" },
+      { srcEn: "assets/screen-bench-results.jpg", srcRu: "assets/screen-bench-results.jpg", titleEn: "Benchmark Results & Auto-60 FPS Calibration", titleRu: "Результаты бенчмарка и Авто-60 FPS" },
+      { srcEn: "assets/screen-setup.jpg", srcRu: "assets/screen-setup-ru.jpg", titleEn: "Setup Hub: Steam Direct, Wi-Fi & FAF 3841", titleRu: "Мастер установки: Steam, Wi-Fi и FAF 3841" }
+    ];
+
+    let currentLang = "en";
+    let releaseInfo = null;
+    let activeGalleryIdx = 0;
+
+    function detectInitialLang() {
+      const saved = localStorage.getItem("fa_lang");
+      if (saved === "ru" || saved === "en") return saved;
+      return (navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en";
+    }
+
+    function renderReleaseMeta() {
+      const meta = document.getElementById("releaseMeta");
+      const heroBtn = document.getElementById("heroDownloadBtn");
+      const headerBtn = document.getElementById("headerDownloadBtn");
+      if (!releaseInfo) {
+        meta.textContent = I18N[currentLang].release_fallback;
+        return;
+      }
+      heroBtn.href = releaseInfo.url;
+      headerBtn.href = releaseInfo.url;
+      const dateStr = releaseInfo.date ? ` (${releaseInfo.date})` : "";
+      const sizeStr = releaseInfo.sizeMb ? ` | ${releaseInfo.sizeMb} MB` : "";
+      meta.textContent = currentLang === "ru"
+        ? `Актуальный релиз: ${releaseInfo.tag}${dateStr} | ${releaseInfo.assetName}${sizeStr}`
+        : `Latest release: ${releaseInfo.tag}${dateStr} | ${releaseInfo.assetName}${sizeStr}`;
+    }
+
+    function applyLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      localStorage.setItem("fa_lang", lang);
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
+      });
+
+      const dict = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.getElementById("galLauncherImg").src = lang === "ru" ? "assets/screen-launcher-ru.jpg" : "assets/screen-launcher.jpg";
+      document.getElementById("galSetupImg").src = lang === "ru" ? "assets/screen-setup-ru.jpg" : "assets/screen-setup.jpg";
+      document.title = lang === "ru"
+        ? "Forged Alliance - Нативный ARM64 Vulkan Порт"
+        : "Forged Alliance - Native ARM64 Vulkan Port";
+
+      renderReleaseMeta();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+
+    // Accessible Tabs (Arrow keys + click)
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    function activateTab(tab) {
+      tabs.forEach((t) => {
+        const selected = t === tab;
+        t.setAttribute("aria-selected", String(selected));
+        t.tabIndex = selected ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !selected;
+      });
+    }
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+          e.preventDefault();
+          const next = tabs[(idx + 1) % tabs.length];
+          activateTab(next);
+          next.focus();
+        } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+          activateTab(prev);
+          prev.focus();
+        }
+      });
+    });
+
+    // Native <dialog closedby="any"> Lightbox + Safari fallback
+    const dialog = document.getElementById("lightboxDialog");
+    const lbImg = document.getElementById("lbImg");
+    const lbTitle = document.getElementById("lightboxTitle");
+
+    function showGalleryItem(idx) {
+      activeGalleryIdx = (idx + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+      const item = GALLERY_ITEMS[activeGalleryIdx];
+      const title = currentLang === "ru" ? item.titleRu : item.titleEn;
+      lbImg.src = currentLang === "ru" ? item.srcRu : item.srcEn;
+      lbImg.alt = title;
+      lbTitle.textContent = title;
+    }
+
+    document.querySelectorAll("[data-gallery-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showGalleryItem(Number(btn.dataset.galleryIdx));
+        dialog.showModal();
+      });
+    });
+
+    document.getElementById("lbPrev").addEventListener("click", () => showGalleryItem(activeGalleryIdx - 1));
+    document.getElementById("lbNext").addEventListener("click", () => showGalleryItem(activeGalleryIdx + 1));
+    document.getElementById("lbClose").addEventListener("click", () => dialog.close());
+
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") showGalleryItem(activeGalleryIdx - 1);
+      if (e.key === "ArrowRight") showGalleryItem(activeGalleryIdx + 1);
+    });
+
+    // Mandatory light-dismiss fallback for browsers without closedby (Safari)
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      dialog.addEventListener("click", (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) dialog.close();
+      });
+    }
+
+    // Fetch live GitHub Release metadata
+    async function loadLatestRelease() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+          headers: { Accept: "application/vnd.github+json" }
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const assets = Array.isArray(data.assets) ? data.assets : [];
+        const apk = assets.find((a) => /ForgedAlliance-arm64\.apk$/i.test(a.name))
+          || assets.find((a) => /\.apk$/i.test(a.name));
+        releaseInfo = {
+          tag: data.tag_name || "2026.12.100",
+          date: data.published_at ? data.published_at.slice(0, 10) : "",
+          url: apk ? apk.browser_download_url : (data.html_url || FALLBACK_RELEASE_URL),
+          assetName: apk ? apk.name : "ForgedAlliance-arm64.apk",
+          sizeMb: apk && apk.size ? Math.round(apk.size / (1024 * 1024)) : null
+        };
+      } catch (_) {
+        releaseInfo = null;
+      }
+      renderReleaseMeta();
+    }
+
+    applyLang(detectInitialLang());
+    loadLatestRelease();
+  </script>
+</body>
+</html>

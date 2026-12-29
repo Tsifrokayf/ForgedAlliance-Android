@@ -1,0 +1,185 @@
+name: Sync Upstream Draiget/scfa-re & Release Android APK
+
+on:
+  schedule:
+    # Daily check at 04:00 UTC for new Draiget/scfa-re engine commits
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      bundle_faf:
+        description: 'Bundle official-MD5 FAF archives inside APK (~700 MB)'
+        type: boolean
+        default: true
+      publish_release:
+        description: 'Publish GitHub Release on Tsifrokayf/ForgedAlliance-Android'
+        type: boolean
+        default: true
+      release_tag:
+        description: 'Optional release tag (default: auto date tag e.g. 2026.12.29-r1)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: tsifrokayf-sync-release
+  cancel-in-progress: false
+
+jobs:
+  sync-upstream:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.merge.outputs.changed }}
+      upstream_sha: ${{ steps.merge.outputs.upstream_sha }}
+      summary: ${{ steps.merge.outputs.summary }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sync Draiget/scfa-re master
+        id: merge
+        run: |
+          git config user.name "Tsifrokayf Sync Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git remote add upstream https://github.com/Draiget/scfa-re.git || git remote set-url upstream https://github.com/Draiget/scfa-re.git
+          git fetch upstream master --tags
+
+          AHEAD=$(git rev-list --count HEAD..upstream/master)
+          UP_SHA=$(git rev-parse --short=9 upstream/master)
+          echo "upstream_sha=$UP_SHA" >> "$GITHUB_OUTPUT"
+          echo "Upstream commits ahead: $AHEAD ($UP_SHA)"
+
+          if [ "$AHEAD" -eq 0 ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "summary=Already up to date with Draiget/scfa-re ($UP_SHA)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          SUMMARY=$(git log --oneline -n 15 HEAD..upstream/master | sed 's/^/- /')
+          if git merge --no-edit upstream/master; then
+            git push origin HEAD
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "summary<<EOF"
+              echo "$SUMMARY"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          else
+            CONFLICTS=$(git diff --name-only --diff-filter=U)
+            git merge --abort || true
+            gh issue create \
+              --title "Upstream sync conflict with Draiget/scfa-re ($UP_SHA)" \
+              --body "Automated merge from \`Draiget/scfa-re@master\` ($UP_SHA, $AHEAD commits) hit merge conflicts in:\n\n\`\`\`\n$CONFLICTS\n\`\`\`\n\nRun \`./sync_upstream.sh\` locally to resolve." || true
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-and-release:
+    needs: sync-upstream
+    if: github.event_name == 'workflow_dispatch' || needs.sync-upstream.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+
+      - name: Restore upstream remote for Gradle metadata
+        run: |
+          git remote add upstream https://github.com/Draiget/scfa-re.git || true
+          git fetch --depth=50 upstream master --tags || true
+
+      - id: needs
+        uses: ./.github/actions/android-build
+        with:
+          packages: pillow numpy
+
+      - uses: actions/cache@v4
+        with:
+          path: dependencies/.downloads
+          key: deps-${{ hashFiles('cmake/settings/tools.cmake') }}
+          restore-keys: deps-
+
+      - name: Configure & Build ARM64 Engine (libscfa_client.so + libscfa_import.so)
+        run: |
+          cmake --preset android-arm64-release -DSCFA_POSIX_CLIENT=ON -DSCFA_UI_TEXTURES=ON
+          cmake --build --preset android-arm64-release --target scfa_client scfa_import
+
+      - name: Download Official-MD5 Offline FAF Bundle
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.bundle_faf }}
+        run: |
+          LATEST_FAF=$(curl -sSI -m 15 "https://github.com/FAForever/fa/releases/latest" \
+            | awk -F'/' 'tolower($0) ~ /^location:/ { gsub("\r",""); print $NF }' | tail -n 1)
+          echo "Bundling official FAF $LATEST_FAF..."
+          mkdir -p build/faf-bundle/bin build/faf-bundle/gamedata
+          CDN="https://content.faforever.com/faf/updaterNew/updates_faf_files"
+          curl -fsSL "$CDN/init_faf_${LATEST_FAF}.lua" -o build/faf-bundle/bin/init_faf.lua
+          for pkg in effects env etc loc lua meshes mods projectiles textures units; do
+            code=$(curl -sS -o "build/faf-bundle/gamedata/${pkg}.nx2" -w "%{http_code}" "$CDN/${pkg}.${LATEST_FAF}.nx2")
+            if [ "$code" = "404" ] && [ "$pkg" != "lua" ] && [ "$pkg" != "units" ]; then
+              rm -f "build/faf-bundle/gamedata/${pkg}.nx2"
+            elif [ "$code" != "200" ]; then
+              echo "::error::Failed to download $pkg.$LATEST_FAF.nx2 (HTTP $code)"
+              exit 1
+            fi
+          done
+          printf "%s\n" "$LATEST_FAF" > build/faf-bundle/version.txt
+
+      - name: Decode Release Keystore (if configured in Secrets)
+        if: ${{ secrets.SCFA_ANDROID_KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.SCFA_ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "SCFA_ANDROID_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Build Release APK
+        working-directory: android
+        env:
+          SCFA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.SCFA_ANDROID_KEYSTORE_PASSWORD }}
+          SCFA_ANDROID_KEY_ALIAS: ${{ secrets.SCFA_ANDROID_KEY_ALIAS }}
+          SCFA_ANDROID_KEY_PASSWORD: ${{ secrets.SCFA_ANDROID_KEY_PASSWORD }}
+        run: |
+          BUNDLE_FLAG="${{ (github.event_name != 'workflow_dispatch' || inputs.bundle_faf) && 'true' || 'false' }}"
+          ./gradlew --no-daemon assembleRelease -PscfaBuildDir=build/android-arm64-release -PscfaBundleFaf=$BUNDLE_FLAG
+
+      - name: Prepare Release Artifact
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk ForgedAlliance-arm64.apk
+          ls -lh ForgedAlliance-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ForgedAlliance-arm64
+          path: ForgedAlliance-arm64.apk
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="$(date -u +%Y.%m).$(date -u +%d%H)"
+          fi
+          NOTES="Automatic build based on \`Draiget/scfa-re@${{ needs.sync-upstream.outputs.upstream_sha }}\`.
+
+          ### Engine Base Changes
+          ${{ needs.sync-upstream.outputs.summary }}
+
+          ### Tsifrokayf Port Features
+          - 50–60 FPS on Adreno/Turnip (VkFence + sys_FastCores)
+          - Full English & Russian UI localization + Exo 2 Cyrillic Glass UI
+          - Built-in 2-Scene AI Bot Benchmark + Live Auto-60 FPS Dynamic Graphics
+          - Direct Steam downloader (QR / Login + 2FA, 8-thread SteamPipe, background service)
+          - Auto-updater for Port APK (GitHub) + FAF game files (with RU mirror & offline bundle)"
+
+          gh release create "$TAG" ForgedAlliance-arm64.apk \
+            --title "Forged Alliance $TAG" \
+            --notes "$NOTES" \
+            --latest || gh release upload "$TAG" ForgedAlliance-arm64.apk --clobber
